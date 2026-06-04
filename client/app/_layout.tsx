@@ -23,6 +23,9 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="index" options={{ title: "" }} />
+        <Stack.Screen name="case" options={{ title: "案例详情" }} />
+        <Stack.Screen name="add" options={{ title: "新增案例" }} />
+        <Stack.Screen name="edit" options={{ title: "编辑案例" }} />
       </Stack>
       <Toast />
     </Provider>

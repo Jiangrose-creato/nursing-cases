@@ -16,6 +16,7 @@ import { Screen } from "@/components/Screen";
 import { useFocusEffect } from "expo-router";
 import Toast from "react-native-toast-message";
 import { useSafeRouter } from "@/hooks/useSafeRouter";
+import { useAuth } from "@/contexts/AuthContext";
 
 const API_BASE = process.env.EXPO_PUBLIC_BACKEND_BASE_URL;
 
@@ -39,6 +40,7 @@ interface Category {
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const router = useSafeRouter();
+  const { user, isAuthenticated } = useAuth();
 
   const [cases, setCases] = useState<Case[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -172,12 +174,33 @@ export default function HomeScreen() {
             <Text className="text-2xl font-bold text-zinc-900 dark:text-white">
               案例全库
             </Text>
-            <TouchableOpacity
-              className="bg-indigo-500 px-4 py-2 rounded-full"
-              onPress={() => router.push("/add")}
-            >
-              <Text className="text-white font-medium">+ 新增</Text>
-            </TouchableOpacity>
+            <View className="flex-row items-center gap-3">
+              {isAuthenticated ? (
+                <TouchableOpacity
+                  className="bg-zinc-100 dark:bg-zinc-700 w-10 h-10 rounded-full items-center justify-center"
+                  onPress={() => router.push("/profile")}
+                >
+                  <Text className="text-zinc-600 dark:text-zinc-300 text-lg font-semibold">
+                    {(user as any)?.email?.charAt(0).toUpperCase() || "U"}
+                  </Text>
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  className="bg-indigo-50 dark:bg-indigo-900/30 px-4 py-2 rounded-full"
+                  onPress={() => router.push("/login")}
+                >
+                  <Text className="text-indigo-600 dark:text-indigo-400 font-medium text-sm">
+                    登录
+                  </Text>
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity
+                className="bg-indigo-500 px-4 py-2 rounded-full"
+                onPress={() => router.push("/add")}
+              >
+                <Text className="text-white font-medium">+ 新增</Text>
+              </TouchableOpacity>
+            </View>
           </View>
 
           {/* Search Bar */}

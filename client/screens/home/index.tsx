@@ -14,9 +14,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Screen } from "@/components/Screen";
 import { useFocusEffect } from "expo-router";
-import Toast from "react-native-toast-message";
 import { useSafeRouter } from "@/hooks/useSafeRouter";
-import { useAuth } from "@/contexts/AuthContext";
 
 const API_BASE = process.env.EXPO_PUBLIC_BACKEND_BASE_URL;
 
@@ -40,7 +38,6 @@ interface Category {
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const router = useSafeRouter();
-  const { user, isAuthenticated } = useAuth();
 
   const [cases, setCases] = useState<Case[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -174,33 +171,12 @@ export default function HomeScreen() {
             <Text className="text-2xl font-bold text-zinc-900 dark:text-white">
               案例全库
             </Text>
-            <View className="flex-row items-center gap-3">
-              {isAuthenticated ? (
-                <TouchableOpacity
-                  className="bg-zinc-100 dark:bg-zinc-700 w-10 h-10 rounded-full items-center justify-center"
-                  onPress={() => router.push("/profile")}
-                >
-                  <Text className="text-zinc-600 dark:text-zinc-300 text-lg font-semibold">
-                    {(user as any)?.email?.charAt(0).toUpperCase() || "U"}
-                  </Text>
-                </TouchableOpacity>
-              ) : (
-                <TouchableOpacity
-                  className="bg-indigo-50 dark:bg-indigo-900/30 px-4 py-2 rounded-full"
-                  onPress={() => router.push("/login")}
-                >
-                  <Text className="text-indigo-600 dark:text-indigo-400 font-medium text-sm">
-                    登录
-                  </Text>
-                </TouchableOpacity>
-              )}
-              <TouchableOpacity
-                className="bg-indigo-500 px-4 py-2 rounded-full"
-                onPress={() => router.push("/add")}
-              >
-                <Text className="text-white font-medium">+ 新增</Text>
-              </TouchableOpacity>
-            </View>
+            <TouchableOpacity
+              className="bg-indigo-500 px-4 py-2 rounded-full"
+              onPress={() => router.push("/add")}
+            >
+              <Text className="text-white font-medium">+ 新增</Text>
+            </TouchableOpacity>
           </View>
 
           {/* Search Bar */}
@@ -222,7 +198,7 @@ export default function HomeScreen() {
               onPress={() => setShowFilterModal(true)}
             >
               <Text className="text-zinc-600 dark:text-zinc-300 text-lg">
-                {selectedCategory ? "✓" : "☰"}
+                {selectedCategory ? "V" : "="}
               </Text>
             </TouchableOpacity>
           </View>
@@ -236,7 +212,7 @@ export default function HomeScreen() {
                 </Text>
                 <TouchableOpacity onPress={() => handleCategorySelect(null)}>
                   <Text className="text-indigo-600 dark:text-indigo-400 ml-1">
-                    ✕
+                    x
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -258,11 +234,9 @@ export default function HomeScreen() {
             />
           }
           ListEmptyComponent={
-            <View className="flex-1 items-center justify-center py-20">
-              <Text className="text-zinc-400 dark:text-zinc-500 text-base">
-                {searchKeyword || selectedCategory
-                  ? "未找到匹配的案例"
-                  : "暂无案例，点击右上角新增"}
+            <View className="items-center justify-center py-20">
+              <Text className="text-zinc-400 text-base">
+                {loading ? "加载中..." : "暂无案例"}
               </Text>
             </View>
           }
@@ -275,49 +249,70 @@ export default function HomeScreen() {
           animationType="slide"
           onRequestClose={() => setShowFilterModal(false)}
         >
-          <KeyboardAvoidingView
-            behavior={Platform.OS === "ios" ? "padding" : undefined}
-            className="flex-1"
+          <TouchableOpacity
+            className="flex-1 bg-black/50"
+            activeOpacity={1}
+            onPress={() => setShowFilterModal(false)}
           >
-            <TouchableOpacity
-              className="flex-1 bg-black/50"
-              activeOpacity={1}
-              onPress={() => setShowFilterModal(false)}
+            <KeyboardAvoidingView
+              behavior={Platform.OS === "ios" ? "padding" : undefined}
+              className="flex-1 justify-end"
             >
-              <View className="absolute bottom-0 left-0 right-0 bg-white dark:bg-zinc-800 rounded-t-3xl max-h-screen/2">
-                <View className="p-4 border-b border-zinc-100 dark:border-zinc-700">
-                  <Text className="text-lg font-semibold text-zinc-900 dark:text-white">
-                    选择分类
-                  </Text>
-                </View>
-                <ScrollView className="max-h-80">
-                  <TouchableOpacity
-                    className="p-4 border-b border-zinc-50 dark:border-zinc-700"
-                    onPress={() => handleCategorySelect(null)}
-                  >
-                    <Text className="text-zinc-900 dark:text-white">
-                      全部分类
+              <TouchableOpacity activeOpacity={1}>
+                <View className="bg-white dark:bg-zinc-800 rounded-t-3xl p-6 max-h-[70%]">
+                  <View className="flex-row items-center justify-between mb-4">
+                    <Text className="text-lg font-semibold text-zinc-900 dark:text-white">
+                      选择分类
                     </Text>
-                  </TouchableOpacity>
-                  {categories.map((category) => (
+                    <TouchableOpacity onPress={() => setShowFilterModal(false)}>
+                      <Text className="text-zinc-500">关闭</Text>
+                    </TouchableOpacity>
+                  </View>
+                  <ScrollView style={{ maxHeight: 400 }}>
                     <TouchableOpacity
-                      key={category.id}
-                      className="p-4 border-b border-zinc-50 dark:border-zinc-700"
-                      onPress={() => handleCategorySelect(category.id)}
+                      className={`py-3 px-4 rounded-lg mb-2 ${
+                        selectedCategory === null
+                          ? "bg-indigo-500"
+                          : "bg-zinc-100 dark:bg-zinc-700"
+                      }`}
+                      onPress={() => handleCategorySelect(null)}
                     >
                       <Text
-                        className={`text-zinc-900 dark:text-white ${
-                          (category.level || 0) > 0 ? "ml-4" : ""
+                        className={`${
+                          selectedCategory === null
+                            ? "text-white"
+                            : "text-zinc-900 dark:text-white"
                         }`}
                       >
-                        {category.full_path}
+                        全部案例
                       </Text>
                     </TouchableOpacity>
-                  ))}
-                </ScrollView>
-              </View>
-            </TouchableOpacity>
-          </KeyboardAvoidingView>
+                    {categories.map((category) => (
+                      <TouchableOpacity
+                        key={category.id}
+                        className={`py-3 px-4 rounded-lg mb-2 ${
+                          selectedCategory === category.id
+                            ? "bg-indigo-500"
+                            : "bg-zinc-100 dark:bg-zinc-700"
+                        }`}
+                        onPress={() => handleCategorySelect(category.id)}
+                      >
+                        <Text
+                          className={`${
+                            selectedCategory === category.id
+                              ? "text-white"
+                              : "text-zinc-900 dark:text-white"
+                          }`}
+                        >
+                          {category.full_path}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
+                </View>
+              </TouchableOpacity>
+            </KeyboardAvoidingView>
+          </TouchableOpacity>
         </Modal>
       </View>
     </Screen>

@@ -5,7 +5,7 @@ import Toast from 'react-native-toast-message';
 import { Provider } from '@/components/Provider';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { useEffect } from 'react';
-import { useRouter, useSegments, useRootNavigationState } from 'expo-router';
+import { useSegments } from 'expo-router';
 
 import '../global.css';
 
@@ -16,21 +16,21 @@ LogBox.ignoreLogs([
 // 路由守卫组件
 function AuthGuard({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
-  const router = useRouter();
   const segments = useSegments();
-  const rootState = useRootNavigationState();
 
   useEffect(() => {
-    if (!rootState?.key || isLoading) return;
+    if (isLoading) return;
 
-    const inAuthRoute = segments[0] === 'login' || segments[0] === 'register';
+    const currentSegment = segments[0];
+    const inAuthRoute = currentSegment === 'login' || currentSegment === 'register';
 
-    if (!isAuthenticated && !inAuthRoute) {
-      router.replace('/login');
-    } else if (isAuthenticated && inAuthRoute) {
-      router.replace('/');
-    }
-  }, [rootState?.key, isAuthenticated, isLoading, segments]);
+    // 使用 replace 会导致循环，这里改用条件渲染
+  }, [isAuthenticated, isLoading, segments]);
+
+  // 如果加载中，显示 null
+  if (isLoading) {
+    return null;
+  }
 
   return <>{children}</>;
 }

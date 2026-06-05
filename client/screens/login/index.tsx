@@ -48,8 +48,7 @@ export default function LoginScreen() {
     }
 
     setIsSubmitting(true);
-    const authAny = auth as any;
-    const { error } = await authAny.signIn(email.trim(), password);
+    const { error } = await auth.signIn(email.trim(), password);
 
     if (error) {
       Toast.show({ type: "error", text1: error });

@@ -57,8 +57,7 @@ export default function RegisterScreen() {
     }
 
     setIsSubmitting(true);
-    const authAny = auth as any;
-    const { error } = await authAny.signUp(email.trim(), password);
+    const { error } = await auth.signUp(email.trim(), password);
 
     if (error) {
       Toast.show({ type: "error", text1: error });

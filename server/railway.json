@@ -8,7 +8,7 @@
           "nixpkgs": ["nodejs_20", "pnpm"]
         },
         "install": {
-          "commands": ["pnpm install --frozen-lockfile"]
+          "commands": ["pnpm install"]
         },
         "build": {
           "commands": ["pnpm run build"]

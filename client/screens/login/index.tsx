@@ -48,6 +48,14 @@ export default function LoginScreen() {
     }
 
     setIsSubmitting(true);
+    
+    // 检查认证服务是否就绪
+    if (!auth.isReady || !auth.signIn) {
+      Toast.show({ type: "error", text1: "认证服务未就绪，请刷新页面" });
+      setIsSubmitting(false);
+      return;
+    }
+    
     const { error } = await auth.signIn(email.trim(), password);
 
     if (error) {

@@ -6,6 +6,7 @@ interface AuthContextType {
   user: any;
   isLoading: boolean;
   isAuthenticated: boolean;
+  isReady: boolean;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signUp: (email: string, password: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
@@ -17,8 +18,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<any>(null);
   const [user, setUser] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
+    if (!supabase) {
+      console.error("Supabase client not initialized");
+      setIsLoading(false);
+      return;
+    }
+
+    setIsReady(true);
+
     // Get initial session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
@@ -39,6 +49,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signIn = useCallback(async (email: string, password: string) => {
+    if (!supabase) {
+      return { error: "认证服务未就绪，请刷新页面" };
+    }
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
@@ -62,11 +75,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signUp = useCallback(async (email: string, password: string) => {
+    if (!supabase) {
+      return { error: "认证服务未就绪，请刷新页面" };
+    }
     try {
+      console.log("Attempting signUp with:", email);
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
       });
+      console.log("signUp result:", { data, error });
       
       if (error) {
         return { error: error.message };
@@ -80,11 +98,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       
       return { error: null };
     } catch (err) {
+      console.error("signUp catch error:", err);
       return { error: "注册失败，请稍后重试" };
     }
   }, []);
 
   const signOut = useCallback(async () => {
+    if (!supabase) return;
     await supabase.auth.signOut();
     setSession(null);
     setUser(null);
@@ -94,6 +114,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     session,
     user,
     isLoading,
+    isReady,
     isAuthenticated: !!session,
     signIn,
     signUp,

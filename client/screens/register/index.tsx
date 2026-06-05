@@ -22,9 +22,6 @@ export default function RegisterScreen() {
   const router = useSafeRouter();
   const auth = useAuth();
 
-  console.log("RegisterScreen - Full auth object:", JSON.stringify(Object.keys(auth || {})));
-  console.log("RegisterScreen - auth.signUp type:", typeof auth?.signUp);
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -61,10 +58,8 @@ export default function RegisterScreen() {
 
     setIsSubmitting(true);
     
-    console.log("Auth object:", auth);
-    console.log("Auth signUp method:", auth?.signUp);
-    
-    if (!auth?.signUp) {
+    // 检查认证服务是否就绪
+    if (!auth.isReady || !auth.signUp) {
       Toast.show({ type: "error", text1: "认证服务未就绪，请刷新页面" });
       setIsSubmitting(false);
       return;

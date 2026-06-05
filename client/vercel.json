@@ -2,11 +2,11 @@
   "buildCommand": "pnpm expo export:web",
   "outputDirectory": "dist",
   "installCommand": "pnpm install",
-  "framework": "next",
+  "framework": "nextjs",
   "rewrites": [
     {
-      "source": "/api/(.*)",
-      "destination": "/api-proxy"
+      "source": "/(.*)",
+      "destination": "/"
     }
   ]
 }

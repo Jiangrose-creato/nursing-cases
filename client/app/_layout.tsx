@@ -20,14 +20,10 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (isLoading) return;
-
-    const currentSegment = segments[0];
-    const inAuthRoute = currentSegment === 'login' || currentSegment === 'register';
-
-    // 使用 replace 会导致循环，这里改用条件渲染
+    // 这里不需要导航逻辑，因为 useAuth 会在 session 变化时自动更新
   }, [isAuthenticated, isLoading, segments]);
 
-  // 如果加载中，显示 null
+  // 加载中时显示加载指示器
   if (isLoading) {
     return null;
   }

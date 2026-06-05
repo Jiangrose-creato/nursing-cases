@@ -171,12 +171,22 @@ export default function HomeScreen() {
             <Text className="text-2xl font-bold text-zinc-900 dark:text-white">
               案例全库
             </Text>
-            <TouchableOpacity
-              className="bg-indigo-500 px-4 py-2 rounded-full"
-              onPress={() => router.push("/add")}
-            >
-              <Text className="text-white font-medium">+ 新增</Text>
-            </TouchableOpacity>
+            <View className="flex-row gap-2">
+              <TouchableOpacity
+                className="bg-zinc-100 dark:bg-zinc-700 p-2 rounded-full"
+                onPress={handleRefresh}
+              >
+                <Text className="text-zinc-600 dark:text-zinc-300 text-lg">
+                  ↻
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                className="bg-indigo-500 px-4 py-2 rounded-full"
+                onPress={() => router.push("/add")}
+              >
+                <Text className="text-white font-medium">+ 新增</Text>
+              </TouchableOpacity>
+            </View>
           </View>
 
           {/* Search Bar */}

@@ -1,0 +1,12 @@
+{
+  "buildCommand": "pnpm expo export:web",
+  "outputDirectory": "dist",
+  "installCommand": "pnpm install",
+  "framework": "next",
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api-proxy"
+    }
+  ]
+}
